@@ -530,7 +530,7 @@ function aLayers(){
 function aTick(){
   if(!A.ctx||A.muted||view!=='puzzle'||document.hidden||M.ear||hunt.on)return;
   if(++A.tk%31===0)changeChord();
-  const prog=n?solved/n:0;if(prog<.5)return;
+  const prog=n?solved/n:0;
   const list=[];for(let i=0;i<n;i++)if(lockedAt(i))list.push(i);
   if(!list.length)return;
   A.step++;

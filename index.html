@@ -515,6 +515,9 @@ function changeChord(){
   A.ch=(A.ch+1)%4;const t=A.ctx.currentTime;
   A.po.forEach(([o,i])=>o.frequency.setTargetAtTime(CH[A.ch][i],t,.9));
 }
+function aWake(){if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().then(aLayers).catch(()=>{})}
+document.addEventListener('pointerdown',()=>{aInit();aWake()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)aWake()});
 function aLayers(){
   if(!A.ctx)return;
   const t=A.ctx.currentTime,on=view==='puzzle'||stepIdx>=0;

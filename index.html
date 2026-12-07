@@ -147,7 +147,7 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
 .pbar .bar{flex:1;height:8px}
 .pbar #count{min-width:0}
 .sq{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:#161e12;padding:0}
-#snd[aria-pressed="false"]{opacity:.5}
+.sq .off{display:none}.sq[aria-pressed="false"] .off{display:block}.sq[aria-pressed="false"]{opacity:.55}
 .infobar{flex:none;min-height:36px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#161e12;font-size:12px;color:var(--lamp);text-align:center;margin:0}
 .btm,.rpbar{display:flex;gap:8px;height:56px;flex:none}
 .btm button,.rpbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:1px solid var(--line);background:#161e12;color:var(--paper);padding:0}
@@ -228,7 +228,8 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
     <div class="pbar">
       <button id="pBack" class="sq" aria-label="Back to setup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="bar"><i id="barfill"></i></div><span id="count">0 / 0</span>
-      <button id="snd" class="sq" aria-pressed="true" aria-label="Sound on" title="Sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg></button>
+      <button id="snd" class="sq" aria-pressed="true" aria-label="Music on" title="Music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+      <button id="dingBtn" class="sq" aria-pressed="true" aria-label="Fit ding on" title="Ding when a piece fits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/><path class="off" d="M3 3l18 18"/></svg></button>
       <button id="moreBtn" class="sq" aria-label="More" aria-expanded="false" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
     </div>
     <div id="moreMenu" class="menu" hidden role="menu">
@@ -255,7 +256,6 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
     <div class="btm">
       <button id="peek"><span class="t">Hold to peek</span><span class="c">See the picture</span></button>
       <div class="modes" style="display:contents">
-        <button data-m="ear" aria-pressed="false"><span class="t">Hear it</span><span class="c">A ding = it fits</span></button>
         <button data-m="wisp" aria-pressed="false"><span class="t">Wisp ×2</span><span class="c">Shows one move</span></button>
       </div>
     </div>
@@ -532,9 +532,8 @@ function aTick(){
   if(++A.tk%31===0)changeChord();
   const prog=n?solved/n:0;
   const list=[];for(let i=0;i<n;i++)if(lockedAt(i))list.push(i);
-  if(!list.length)return;
   A.step++;
-  pluck(chordNote(list[A.step%list.length]*3+A.step),.07,1.4);
+  pluck(chordNote((list.length?list[A.step%list.length]*3:A.step*3)+A.step),.07,1.4);
   if(prog>=.75&&A.step%8===0)pluck(CROOT[A.ch%4],.5,1.8,A.bass);
 }
 function aComplete(){
@@ -627,7 +626,7 @@ function onReady(){updateUI();fit();drawThumbs()}
 
 
 /* ---------- play modes ---------- */
-const M={ear:false,light:false,wisp:false};
+const M={ear:true,light:false,wisp:false};
 const STREAK_N=3,START_WISPS=2;let wisps=START_WISPS,streak=0,streakFlash=0;
 function updateWisp(){
   const b=document.querySelector('.modes button[data-m=wisp]');if(b){const tt=b.querySelector('.t');if(tt)tt.textContent='Wisp ×'+wisps;b.setAttribute('aria-label','Wisp, '+wisps+' left')}
@@ -654,7 +653,7 @@ let lastProbe=0;
 function nearScale(f){let b=SC[0];SC.forEach(x=>{if(Math.abs(Math.log(x/f))<Math.abs(Math.log(b/f)))b=x});return b}
 let lastDing=0;
 function ding(f){
-  const c=A.ctx;if(!c||A.muted)return;
+  const c=A.ctx;if(!c||!M.ear)return;
   const now=performance.now();if(now-lastDing<600)return;lastDing=now;
   while(f>1050)f/=2;while(f<260)f*=2;
   const t=c.currentTime,g=c.createGain();
@@ -1143,8 +1142,11 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 }));
 $('#snd').addEventListener('click',()=>{
   aInit();A.muted=!A.muted;
-  $('#snd').setAttribute('aria-pressed',String(!A.muted));$('#snd').setAttribute('aria-label',A.muted?'Sound off':'Sound on');
-  if(A.ctx)A.m.gain.setTargetAtTime(A.muted?0:.7,A.ctx.currentTime,.05);
+  $('#snd').setAttribute('aria-pressed',String(!A.muted));$('#snd').setAttribute('aria-label',A.muted?'Music off':'Music on');
+});
+$('#dingBtn').addEventListener('click',()=>{
+  aInit();M.ear=!M.ear;
+  $('#dingBtn').setAttribute('aria-pressed',String(M.ear));$('#dingBtn').setAttribute('aria-label',M.ear?'Fit ding on':'Fit ding off');
 });
 document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{
   aInit();const m=b.dataset.m;

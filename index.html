@@ -522,13 +522,13 @@ function aLayers(){
   if(!A.ctx)return;
   const t=A.ctx.currentTime,on=view==='puzzle'||stepIdx>=0;
   const prog=n?solved/n:0;
-  const q=(M.ear||hunt.on)&&stepIdx<0;
+  const q=hunt.on&&stepIdx<0;
   if(A.wet)A.wet.gain.setTargetAtTime(q?0:.35,t,.1);
   A.pad.gain.setTargetAtTime(0,t,.3);
   A.bass.gain.setTargetAtTime(0,t,.3);
 }
 function aTick(){
-  if(!A.ctx||A.muted||view!=='puzzle'||document.hidden||M.ear||hunt.on)return;
+  if(!A.ctx||A.muted||view!=='puzzle'||document.hidden||hunt.on)return;
   if(++A.tk%31===0)changeChord();
   const prog=n?solved/n:0;
   const list=[];for(let i=0;i<n;i++)if(lockedAt(i))list.push(i);

@@ -524,8 +524,8 @@ function aLayers(){
   const prog=n?solved/n:0;
   const q=(M.ear||hunt.on)&&stepIdx<0;
   if(A.wet)A.wet.gain.setTargetAtTime(q?0:.35,t,.1);
-  A.pad.gain.setTargetAtTime(q?0:stepIdx>=0?.1:(on?(done?.11:.045+.03*Math.min(1,prog*2)):0),t,q?.3:2);
-  A.bass.gain.setTargetAtTime(q?0:(on&&prog>=.75?.55:0),t,.5);
+  A.pad.gain.setTargetAtTime(0,t,.3);
+  A.bass.gain.setTargetAtTime(0,t,.3);
 }
 function aTick(){
   if(!A.ctx||A.muted||view!=='puzzle'||document.hidden||M.ear||hunt.on)return;

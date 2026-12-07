@@ -521,7 +521,7 @@ function aLayers(){
   const prog=n?solved/n:0;
   const q=(M.ear||hunt.on)&&stepIdx<0;
   if(A.wet)A.wet.gain.setTargetAtTime(q?0:.35,t,.1);
-  A.pad.gain.setTargetAtTime(q?0:stepIdx>=0?.1:(on&&prog>=.25?(done?.11:.07):0),t,q?.3:1.2);
+  A.pad.gain.setTargetAtTime(q?0:stepIdx>=0?.1:(on?(done?.11:.045+.03*Math.min(1,prog*2)):0),t,q?.3:2);
   A.bass.gain.setTargetAtTime(q?0:(on&&prog>=.75?.55:0),t,.5);
 }
 function aTick(){

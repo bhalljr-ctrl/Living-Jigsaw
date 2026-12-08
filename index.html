@@ -176,7 +176,7 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
 .ghead span.gs{font-size:12px;color:var(--dim)}
 #gcount{font-size:14px;font-weight:600;color:var(--lamp)}
 .gscroll{flex:1;min-height:0;overflow-y:auto;padding:4px 0 16px}
-.frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-items:start}
 .fr{padding:0;background:#161e12;border:3px solid #c9a24f;border-radius:8px;box-shadow:none;overflow:hidden}
 .fr canvas{display:block;width:100%;aspect-ratio:1/2;background:#10150d}
 .veil{inset:0;font-size:14px;font-weight:600;padding:12px}
@@ -414,6 +414,8 @@ const P=[
   ,{id:'sun',title:'Sunlight',kind:'leaf',origin:'Your image',w:521,h:782}
   ,{id:'castle2',depth:'depth_castle2.png',title:'Castle and Waterfalls',kind:'fly',origin:'Your image',w:391,h:782,s:2}
   ,{id:'vg',title:'Straw Hat',kind:'fly',origin:'Your image',w:628,h:782}
+  ,{id:'castlesq',title:'Castle Keep',kind:'fly',origin:'Your image',w:391,h:391,s:2}
+  ,{id:'butterfly',title:'Green Butterfly',kind:'leaf',origin:'Your image',w:391,h:391,s:2}
 ];
 P.forEach((p,i)=>{p.w=p.w||391;p.h=p.h||782;p.s=p.s||(p.w===391?1:2);p.canvas=document.createElement('canvas');p.canvas.sq=p.s;p.canvas.width=p.w*p.s;p.canvas.height=p.h*p.s;p.ready=false;p.parts=mkParts(34,11+i)});
 paintDusk(P[1].canvas);P[1].ready=true;
@@ -422,7 +424,7 @@ const art=new Image();
 art.onload=()=>{P[0].canvas.getContext('2d').drawImage(art,0,0,W,H);P[0].ready=true;onReady()};
 art.onerror=()=>{paintLake(P[0].canvas);P[0].origin='Placeholder painting drawn in code';P[0].ready=true;onReady()};
 art.src='art.jpg';
-[['tower','art5.jpg'],['mona','art6.jpg'],['mural','art7.jpg'],['sun','art8.jpg'],['castle2','art10.jpg'],['vg','art9.jpg']].forEach(a=>{a[0]=P.findIndex(p=>p.id===a[0]);const im=new Image();im.onload=()=>{{const cx=P[a[0]].canvas.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,P[a[0]].canvas.width,P[a[0]].canvas.height)};P[a[0]].ready=true;onReady()};im.onerror=()=>{const x=P[a[0]].canvas.getContext('2d');x.fillStyle='#35506a';x.fillRect(0,0,P[a[0]].canvas.width,P[a[0]].canvas.height);P[a[0]].ready=true;onReady()};im.src=a[1]});
+[['tower','art5.jpg'],['mona','art6.jpg'],['mural','art7.jpg'],['sun','art8.jpg'],['castle2','art10.jpg'],['vg','art9.jpg'],['castlesq','art11.jpg'],['butterfly','art12.jpg']].forEach(a=>{a[0]=P.findIndex(p=>p.id===a[0]);const im=new Image();im.onload=()=>{{const cx=P[a[0]].canvas.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,P[a[0]].canvas.width,P[a[0]].canvas.height)};P[a[0]].ready=true;onReady()};im.onerror=()=>{const x=P[a[0]].canvas.getContext('2d');x.fillStyle='#35506a';x.fillRect(0,0,P[a[0]].canvas.width,P[a[0]].canvas.height);P[a[0]].ready=true;onReady()};im.src=a[1]});
 
 /* ---------- alive rendering ---------- */
 function drawAlive(ctx,src,sx,sy,sw,sh,dx,dy,t,amp,pad){
@@ -1182,7 +1184,7 @@ P.forEach((p,i)=>{
   const f=document.createElement('div');f.className='frame';
   f.innerHTML='<div class="fr"><canvas width="200" height="400"></canvas><div class="veil" id="veil'+i+'">Solve it to hang it</div></div><div class="cap"></div>'+
     '<button data-i="'+i+'" data-act="play" class="pri">Solve</button><button data-i="'+i+'" data-act="step" hidden>Step in</button>';
-  f.querySelector('.cap').textContent=p.title;frames.appendChild(f);p.fc=f.querySelector('canvas');
+  f.querySelector('.cap').textContent=p.title;frames.appendChild(f);p.fc=f.querySelector('canvas');p.fc.height=Math.round(200*p.h/p.w);p.fc.style.aspectRatio=p.w+'/'+p.h;
 });
 function updateGallery(){
   P.forEach((p,i)=>{
@@ -1547,10 +1549,10 @@ function selectPic(i){
 function drawThumbs(){
   P.forEach(p=>{
     if(!p.ready||p.thumbDone||!p.tc)return;
-    const x=p.tc.getContext('2d'),q=p.canvas.sq||1,r=.5;let sw=p.w,sh=p.h;
-    if(p.w/p.h>r)sw=p.h*r;else sh=p.w/r;
-    const sx=(p.w-sw)/2,sy=(p.h-sh)*(p.focus==null?.5:p.focus);
-    x.drawImage(p.canvas,sx*q,sy*q,sw*q,sh*q,0,0,184,368);p.thumbDone=true;
+    const x=p.tc.getContext('2d'),q=p.canvas.sq||1,BW=184,BH=368;
+    const r=p.w/p.h,tw=r>=.5?BW:BH*r,th=r>=.5?BW/r:BH;
+    x.clearRect(0,0,BW,BH);
+    x.drawImage(p.canvas,0,0,p.w*q,p.h*q,(BW-tw)/2,(BH-th)/2,tw,th);p.thumbDone=true;
   });
 }
 $('#setGallery').addEventListener('click',()=>show('gallery'));

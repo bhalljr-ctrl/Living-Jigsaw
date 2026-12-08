@@ -222,6 +222,7 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
       </div>
     </div>
     <button id="playBtn" class="playbig">Play</button>
+    <button id="creditsBtn" class="gbtn" style="align-self:center;margin:0">Credits</button>
   </section>
 
   <section id="vPuzzle" class="view" hidden>
@@ -273,6 +274,17 @@ h1{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-si
   <p id="hint" class="toast" hidden></p>
 </main>
 
+<div id="credits" class="tut" hidden role="dialog" aria-label="Credits">
+  <h2>Credits</h2>
+  <p>Music</p>
+  <ol style="gap:6px">
+    <li><span>Colorful Flowers by Tokyo Music Walker | <a href="https://soundcloud.com/user-356546060" target="_blank" rel="noopener" style="color:var(--lamp)">https://soundcloud.com/user-356546060</a></span></li>
+    <li><span>Music promoted by <a href="https://www.chosic.com/free-music/all/" target="_blank" rel="noopener" style="color:var(--lamp)">https://www.chosic.com/free-music/all/</a></span></li>
+    <li><span>Creative Commons CC BY 3.0<br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:var(--lamp)">https://creativecommons.org/licenses/by/3.0/</a></span></li>
+    <li><span>Audio compressed for this game.</span></li>
+  </ol>
+  <div class="tutbtn"><button id="creditsX" class="pri">Close</button></div>
+</div>
 <div id="tut" class="tut" hidden role="dialog" aria-label="How the move challenge works">
   <h2>Move challenge</h2>
   <p>Fewer moves earn more wisps. Try this practice board.</p>
@@ -476,6 +488,12 @@ const CH=[[130.81,196,329.63,493.88],[110,164.81,261.63,392],[174.61,261.63,349.
 const CROOT=[65.41,55,87.31,98];
 const A={ctx:null,m:null,inp:null,pad:null,bass:null,muted:false,timer:0,step:0,ch:0,tk:0,po:[]};
 function chordNote(i){const c=CH[A.ch%4];return c[i%4]*(i%8<4?2:4)}
+var MU={el:null,started:false};
+function musicStart(){
+  if(!MU.el){MU.el=new Audio('music.mp3');MU.el.loop=true;MU.el.volume=.5;MU.el.preload='auto'}
+  MU.started=true;if(!A.muted)MU.el.play().catch(()=>{});
+}
+function musicSync(){if(!MU.el||!MU.started)return;if(A.muted||document.hidden)MU.el.pause();else if(MU.el.paused)MU.el.play().catch(()=>{})}
 function aInit(){
   if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume().catch(()=>{});return}
   try{
@@ -518,8 +536,8 @@ function changeChord(){
   A.po.forEach(([o,i])=>o.frequency.setTargetAtTime(CH[A.ch][i],t,.9));
 }
 function aWake(){if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().then(aLayers).catch(()=>{})}
-document.addEventListener('pointerdown',()=>{aInit();aWake()},true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)aWake()});
+document.addEventListener('pointerdown',()=>{aInit();aWake();musicSync()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)aWake();musicSync()});
 function aLayers(){
   if(!A.ctx)return;
   const t=A.ctx.currentTime,on=view==='puzzle'||stepIdx>=0;
@@ -530,6 +548,7 @@ function aLayers(){
   A.bass.gain.setTargetAtTime(0,t,.3);
 }
 function aTick(){
+  if(MU.started)return;
   if(!A.ctx||A.muted||view!=='puzzle'||document.hidden||hunt.on)return;
   if(++A.tk%31===0)changeChord();
   const prog=n?solved/n:0;
@@ -1144,7 +1163,7 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 }));
 $('#snd').addEventListener('click',()=>{
   aInit();A.muted=!A.muted;
-  $('#snd').setAttribute('aria-pressed',String(!A.muted));$('#snd').setAttribute('aria-label',A.muted?'Music off':'Music on');
+  $('#snd').setAttribute('aria-pressed',String(!A.muted));$('#snd').setAttribute('aria-label',A.muted?'Music off':'Music on');musicSync();
 });
 $('#dingBtn').addEventListener('click',()=>{
   aInit();M.ear=!M.ear;
@@ -1556,8 +1575,10 @@ function drawThumbs(){
   });
 }
 $('#setGallery').addEventListener('click',()=>show('gallery'));
+$('#creditsBtn').addEventListener('click',()=>{$('#credits').hidden=false});
+$('#creditsX').addEventListener('click',()=>{$('#credits').hidden=true});
 $('#gBack').addEventListener('click',()=>show('setup'));
-function startPlay(){if(MC&&tier===0&&mcPrac>=2)tier=1;show('puzzle');newGame()}
+function startPlay(){musicStart();if(MC&&tier===0&&mcPrac>=2)tier=1;show('puzzle');newGame()}
 const tutSeen=()=>{try{return localStorage.getItem('lj-tut')==='1'}catch(e){return false}};
 function drawTut(){
   const c=$('#tutc'),x=c.getContext('2d'),p=P[cur],q=p.canvas.sq||1;

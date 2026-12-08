@@ -725,7 +725,7 @@ function wispUpdate(t){
     if(t>=WS.until){
       const s0=wispPick();
       if(s0<0){if(WS.once)wispEnd();else WS.until=t+1;return}
-      WS.src=s0;WS.dst=tileOf(perm[s0],WS.T);WS.st='fly1';wispFly(t,cc(s0),3.5,.6);
+      WS.src=s0;WS.dst=tileOf(perm[s0],WS.T);const a0=cc(s0);WS.x=a0[0];WS.y=a0[1];WS.trail=[];WS.st='mark1';WS.until=t+1.1;
     }
   }else if(WS.st==='fly1'||WS.st==='fly2'){
     if(!valid){if(WS.once){wispEnd();return}WS.st='rest';WS.until=t+.4}
@@ -915,8 +915,8 @@ function drawBoard(t){
     if(fs[pos]||ta[pos]!==null||!lockedAt(pos))continue;
     const f=faceAt(pos),ix=f.pic===cur?0:1;used[ix]=true;
     const sx=ox+(f.tile%cols)*ts,sy=oy+Math.floor(f.tile/cols)*ts,dx=(pos%cols)*ts,dy=Math.floor(pos/cols)*ts;
-    drawAlive(c,P[f.pic].canvas,sx,sy,ts,ts,dx,dy,t,amp,.5);
-    clips[ix].rect(dx,dy,ts,ts);
+    if(done){drawAlive(c,P[f.pic].canvas,sx,sy,ts,ts,dx,dy,t,amp,.5);clips[ix].rect(dx,dy,ts,ts)}
+    else{used[ix]=false;const im=P[f.pic].canvas,q=im.sq||1;c.drawImage(im,sx*q,sy*q,ts*q,ts*q,dx,dy,ts,ts)}
   }
   if(!reduce)[0,1].forEach(ix=>{
     if(!used[ix])return;

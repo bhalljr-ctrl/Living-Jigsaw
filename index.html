@@ -429,6 +429,7 @@ const P=[
   ,{id:'castlesq',title:'Castle Keep',kind:'fly',origin:'Your image',w:391,h:391,s:2}
   ,{id:'butterfly',title:'Green Butterfly',kind:'leaf',origin:'Your image',w:391,h:391,s:2}
   ,{id:'dock',title:'Dock at Sea',kind:'fly',origin:'Your image',w:391,h:391,s:2}
+  ,{id:'lilies',title:'Water Lilies',kind:'fly',origin:'Claude Monet',w:391,h:391,s:2}
 ];
 P.forEach((p,i)=>{p.w=p.w||391;p.h=p.h||782;p.s=p.s||(p.w===391?1:2);p.canvas=document.createElement('canvas');p.canvas.sq=p.s;p.canvas.width=p.w*p.s;p.canvas.height=p.h*p.s;p.ready=false;p.parts=mkParts(34,11+i)});
 paintDusk(P[1].canvas);P[1].ready=true;
@@ -437,7 +438,7 @@ const art=new Image();
 art.onload=()=>{P[0].canvas.getContext('2d').drawImage(art,0,0,W,H);P[0].ready=true;onReady()};
 art.onerror=()=>{paintLake(P[0].canvas);P[0].origin='Placeholder painting drawn in code';P[0].ready=true;onReady()};
 art.src='art.jpg';
-[['tower','art5.jpg'],['mona','art6.jpg'],['mural','art7.jpg'],['sun','art8.jpg'],['castle2','art10.jpg'],['vg','art9.jpg'],['castlesq','art11.jpg'],['butterfly','art12.jpg'],['dock','art13.jpg']].forEach(a=>{a[0]=P.findIndex(p=>p.id===a[0]);const im=new Image();im.onload=()=>{{const cx=P[a[0]].canvas.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,P[a[0]].canvas.width,P[a[0]].canvas.height)};P[a[0]].ready=true;onReady()};im.onerror=()=>{const x=P[a[0]].canvas.getContext('2d');x.fillStyle='#35506a';x.fillRect(0,0,P[a[0]].canvas.width,P[a[0]].canvas.height);P[a[0]].ready=true;onReady()};im.src=a[1]});
+[['tower','art5.jpg'],['mona','art6.jpg'],['mural','art7.jpg'],['sun','art8.jpg'],['castle2','art10.jpg'],['vg','art9.jpg'],['castlesq','art11.jpg'],['butterfly','art12.jpg'],['dock','art13.jpg'],['lilies','art14.jpg']].forEach(a=>{a[0]=P.findIndex(p=>p.id===a[0]);const im=new Image();im.onload=()=>{{const cx=P[a[0]].canvas.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,P[a[0]].canvas.width,P[a[0]].canvas.height)};P[a[0]].ready=true;onReady()};im.onerror=()=>{const x=P[a[0]].canvas.getContext('2d');x.fillStyle='#35506a';x.fillRect(0,0,P[a[0]].canvas.width,P[a[0]].canvas.height);P[a[0]].ready=true;onReady()};im.src=a[1]});
 
 /* ---------- alive rendering ---------- */
 function drawAlive(ctx,src,sx,sy,sw,sh,dx,dy,t,amp,pad){
